@@ -1,0 +1,46 @@
+services:
+  redis1master:
+    image: redis:6-alpine
+    container_name: redis1master
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6383:6379"
+    volumes:
+      - redis1master-data:/data
+
+  redis1replica:
+    image: redis:6-alpine
+    container_name: redis1replica
+    command: ["redis-server", "--replicaof", "redis1master", "6379", "--appendonly", "yes"]
+    depends_on:
+      - redis1master
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis1replica-data:/data
+
+  redis2master:
+    image: redis:6-alpine
+    container_name: redis2master
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6381:6379"
+    volumes:
+      - redis2master-data:/data
+
+  redis2replica:
+    image: redis:6-alpine
+    container_name: redis2replica
+    command: ["redis-server", "--replicaof", "redis2master", "6379", "--appendonly", "yes"]
+    depends_on:
+      - redis2master
+    ports:
+      - "6382:6379"
+    volumes:
+      - redis2replica-data:/data
+
+volumes:
+  redis1master-data:
+  redis1replica-data:
+  redis2master-data:
+  redis2replica-data:
