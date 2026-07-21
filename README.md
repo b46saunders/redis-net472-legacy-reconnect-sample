@@ -119,21 +119,6 @@ redis1master:6383,redis1replica:6380,redis2master:6381,redis2replica:6382,abortC
 
 You can override it at runtime with the `REDIS_CONNECTION_STRING` environment variable.
 
-Because the apps run on the Windows host, add these hostnames to your hosts file so they resolve to Docker Desktop:
-
-```text
-127.0.0.1 redis1master
-127.0.0.1 redis1replica
-127.0.0.1 redis2master
-127.0.0.1 redis2replica
-```
-
-On Windows the hosts file is usually:
-
-```text
-C:\Windows\System32\drivers\etc\hosts
-```
-
 ## Run
 
 Start Redis:
