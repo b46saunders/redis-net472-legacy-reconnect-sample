@@ -2,6 +2,7 @@ param(
     [int] $TotalSeconds = 60,
     [int] $BeforeStopSeconds = 10,
     [int] $DownSeconds = 20,
+    [Alias('NodeName', 'Node')]
     [string[]] $RedisServices = @('redis1master')
 )
 
@@ -12,7 +13,21 @@ $logDir = Join-Path $base 'logs'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 
 $env:REDIS_CONNECTION_STRING = 'localhost:6383,localhost:6380,localhost:6381,localhost:6382,abortConnect=false,connectRetry=10,connectTimeout=5000,syncTimeout=5000,keepAlive=10'
-docker compose --project-directory $base up -d
+$requiredNodes = @('redis1master', 'redis1replica', 'redis2master', 'redis2replica')
+$missingNodes = @()
+
+foreach ($node in $requiredNodes) {
+    docker inspect $node *> $null
+    if ($LASTEXITCODE -ne 0) {
+        $missingNodes += $node
+    }
+}
+
+if ($missingNodes.Count -gt 0) {
+    docker compose --project-directory $base up -d
+}
+
+docker start $requiredNodes | Out-Null
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $producerOut = Join-Path $logDir "producer-$stamp.log"
@@ -42,13 +57,13 @@ $producer = Start-Process `
 
 try {
     Start-Sleep -Seconds $BeforeStopSeconds
-    Write-Host "Stopping Redis service(s) at ${BeforeStopSeconds}s: $($RedisServices -join ', ')"
-    docker compose --project-directory $base stop @RedisServices
+    Write-Host "Stopping Redis node(s) at ${BeforeStopSeconds}s: $($RedisServices -join ', ')"
+    docker stop $RedisServices
 
     Start-Sleep -Seconds $DownSeconds
     $startAt = $BeforeStopSeconds + $DownSeconds
-    Write-Host "Starting Redis service(s) at ${startAt}s: $($RedisServices -join ', ')"
-    docker compose --project-directory $base start @RedisServices
+    Write-Host "Starting Redis node(s) at ${startAt}s: $($RedisServices -join ', ')"
+    docker start $RedisServices
 
     $remainingSeconds = $TotalSeconds - $BeforeStopSeconds - $DownSeconds
     if ($remainingSeconds -gt 0) {

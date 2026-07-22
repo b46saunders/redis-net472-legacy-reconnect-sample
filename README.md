@@ -185,6 +185,12 @@ The script writes timestamped producer and consumer logs under `redis-pubsub-rec
 
 By default the script starts both console apps with `--run-for 60`, stops `redis1master` after 10 seconds, starts it again 20 seconds later, and then lets both apps terminate themselves at 60 seconds.
 
+To stop a different Redis node, pass `-NodeName`:
+
+```powershell
+.\run-redis1master-down-test.ps1 -NodeName redis1replica
+```
+
 ## Notes
 
 This is a pair of independent Redis primary/replica groups, not a Redis Cluster or Sentinel deployment. Redis Pub/Sub messages are delivered by the server handling the publish/subscribe operation; this setup is useful for observing StackExchange.Redis reconnect behavior across the configured endpoints, but it does not make Pub/Sub messages durable.
